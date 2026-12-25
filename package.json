@@ -1,0 +1,42 @@
+{
+  "name": "photo-search-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unsplash API で写真を検索する、非公式のリモート MCP サーバー（Cloudflare Workers 用テンプレート）",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test && wrangler deploy --dry-run",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "cloudflare": {
+    "bindings": {
+      "UNSPLASH_ACCESS_KEY": {
+        "description": "Unsplash の **Access Key**。[Unsplash のアプリ一覧](https://unsplash.com/oauth/applications)でアプリを作成（または選択）し、「Keys」にある **Access Key** を貼り付けてください。Secret Key ではありません。"
+      },
+      "MCP_AUTH_TOKEN": {
+        "description": "このサーバーを自分だけが使うための合言葉。**32文字以上のランダムな英数字**を自分で作って入力してください。ターミナルで `openssl rand -hex 32` を実行すると作れます。Claude への登録で使うので、控えておいてください。"
+      }
+    }
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "agents": "0.38.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "5.20261223.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}
