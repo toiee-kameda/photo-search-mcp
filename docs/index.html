@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 外部への通信と外部ファイルの読み込みを、ブラウザに禁止させる -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>コネクタ用APIキーをつくる | photo-search-mcp</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --text: #1d2521; --sub: #56615b; --line: #8a958f; --accent: #17633f; --on-accent: #fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161a18; --text: #edf1ee; --sub: #a9b4ae; --line: #75807a; --accent: #7fd3a6; --on-accent: #10231a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.8 system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 .75rem; word-break: keep-all; }
+  h2 { font-size: 1.125rem; margin: 2.5rem 0 .5rem; }
+  p { margin: 0 0 1rem; }
+  label { display: block; font-weight: 600; margin-top: 1.5rem; }
+  textarea { display: block; width: 100%; margin: .5rem 0 1rem; padding: .75rem; resize: none; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: 1rem/1.6 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+  button { min-height: 2.75rem; margin: 0 .5rem .5rem 0; padding: .5rem 1.25rem; border: 1px solid var(--accent); border-radius: 6px; background: transparent; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--on-accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #status { min-height: 1.8em; }
+  ul { margin: 0; padding-left: 1.25rem; }
+  .sub { color: var(--sub); }
+</style>
+</head>
+<body>
+<main>
+  <h1>コネクタ用<wbr>APIキーを<wbr>つくる</h1>
+  <p>photo-search-mcp の設置で、<code>MCP_AUTH_TOKEN</code> の欄に入力するキーを作ります。Claude のコネクタ設定画面では、「APIキー」の欄に同じものを入力します。Unsplash の Access Key とは別のものです。</p>
+
+  <label for="token">コネクタ用APIキー</label>
+  <textarea id="token" rows="3" readonly autocomplete="off" spellcheck="false" placeholder="「キーをつくる」を押すと、ここに表示されます"></textarea>
+  <button id="generate" class="primary" type="button">キーをつくる</button>
+  <button id="copy" type="button" disabled>コピーする</button>
+  <p id="status" role="status"></p>
+  <noscript><p>このページを使うには、ブラウザの JavaScript を有効にしてください。</p></noscript>
+
+  <h2>作ったあと</h2>
+  <ul>
+    <li>パスワード管理アプリに保存してください。Cloudflare と Claude の両方で、同じコネクタ用APIキーを入力します</li>
+    <li>ページを閉じると、もう一度表示することはできません</li>
+    <li>他の人に教えたり、共有の場所に貼ったりしないでください</li>
+  </ul>
+
+  <h2>安全性について</h2>
+  <p class="sub">コネクタ用APIキーは、このブラウザの中だけで作られます。どこにも送信も保存もしません。ブラウザに備わっている暗号用の乱数（<code>crypto.getRandomValues</code>）で、256ビットの値を作っています。</p>
+</main>
+<script>
+  const token = document.getElementById("token");
+  const copy = document.getElementById("copy");
+  const status = document.getElementById("status");
+
+  document.getElementById("generate").addEventListener("click", () => {
+    // openssl rand -hex 32 と同じ形式（32バイトを16進数64文字にしたもの）。
+    // Math.random() は推測されうるので使わないこと。
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    token.value = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    copy.disabled = false;
+    status.textContent = "コネクタ用APIキーを作りました。コピーして保存してください。";
+  });
+
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(token.value);
+      status.textContent = "コピーしました。";
+    } catch {
+      token.focus();
+      token.select();
+      status.textContent = "自動でコピーできませんでした。選択された文字列を、手動でコピーしてください。";
+    }
+  });
+</script>
+</body>
+</html>

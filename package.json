@@ -22,7 +22,7 @@
         "description": "Unsplash の **Access Key**。[Unsplash のアプリ一覧](https://unsplash.com/oauth/applications)でアプリを作成（または選択）し、「Keys」にある **Access Key** を貼り付けてください。Secret Key ではありません。"
       },
       "MCP_AUTH_TOKEN": {
-        "description": "このサーバーを自分だけが使うための合言葉。**32文字以上のランダムな英数字**を自分で作って入力してください。ターミナルで `openssl rand -hex 32` を実行すると作れます。Claude への登録で使うので、控えておいてください。"
+        "description": "**コネクタ用APIキー**。このサーバーを自分だけが使うためのもので、Unsplash の Access Key とは別です。**32文字以上のランダムな英数字**を入力してください。[コネクタ用APIキーをつくるページ](https://toiee-kameda.github.io/photo-search-mcp/)で作れます。Claude のコネクタ設定画面で「APIキー」の欄に入力するので、控えておいてください。"
       }
     }
   },

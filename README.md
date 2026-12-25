@@ -32,15 +32,16 @@ Claude Code で Web サイトを作りながら、Unsplash の写真を検索で
    - 説明には、実際の用途を書いてください（例: Web サイト制作中に、掲載する写真を探すため）
 3. 作成したアプリの画面で **Access Key** を控える（Secret Key は使いません）
 
-### 2. 合言葉（トークン）を作る
+### 2. コネクタ用APIキーを作る
 
-このサーバーを他人に使われないようにするための、自分専用の合言葉です。ターミナルで次を実行し、表示された文字列を控えてください。
+このサーバーを他人に使われないようにするための、自分専用のキーです。Claude のコネクタ設定画面で「APIキー」の欄に入力します。手順1の Access Key とは別のものです。
 
-```bash
-openssl rand -hex 32
-```
+1. [コネクタ用APIキーをつくるページ](https://toiee-kameda.github.io/photo-search-mcp/)を開き、**キーをつくる** を押す
+2. **コピーする** を押し、パスワード管理アプリなどに保存する
 
-パスワード管理アプリで、英数字32文字以上のパスワードを作っても構いません。32文字未満だとサーバーは動きません。
+コネクタ用APIキーはブラウザの中だけで作られ、どこにも送信されません（[ページのソースコード](docs/index.html)）。
+
+パスワード管理アプリで英数字32文字以上のパスワードを作るか、ターミナルで `openssl rand -hex 32` を実行しても構いません。32文字未満だとサーバーは動きません。
 
 ### 3. Cloudflare に設置する
 
@@ -51,48 +52,46 @@ openssl rand -hex 32
    | 項目 | 入力する値 |
    |---|---|
    | `UNSPLASH_ACCESS_KEY` | 手順1の Access Key |
-   | `MCP_AUTH_TOKEN` | 手順2の合言葉 |
+   | `MCP_AUTH_TOKEN` | 手順2のコネクタ用APIキー |
 
 4. 設置が終わったら、`https://photo-search-mcp.（自分のサブドメイン）.workers.dev` という形の URL を控える
 
 使うときの URL は、**末尾に `/mcp` を付けたもの**です。
 
-### 4. Claude Code に追加する
+## Claude（Web 版・デスクトップ版）に追加する
 
-URL と合言葉を自分のものに置き換えて、ターミナルで実行します。`Bearer` と合言葉の間には、半角スペースが必要です。
+### 1. 接続の仕方
 
-```bash
-claude mcp add --transport http --scope user photo-search https://photo-search-mcp.example.workers.dev/mcp --header "Authorization: Bearer ここに合言葉"
+サイドバーのプラグインを開き、追加ボタンから「カスタムコネクタ」を選択します。サーバーURLに、以下のようなURLを入力し、続けます。`/mcp` を忘れずにつけてください。
+
+```
+例)
+https://photo-search-mcp.（自分のサブドメイン）.workers.dev/mcp
 ```
 
-`--scope user` を付けると、どのプロジェクトでも使えます。
+続けると、カスタムコネクタの追加画面になるので、名前を「Unsplash 画像検索」など、わかりやすい名前を付けます。
 
-> [!WARNING]
-> `--scope project` は使わないでください。合言葉が `.mcp.json` に書かれ、Git で公開してしまうおそれがあります。
+サインイン方法が自動で判定されて、入力項目が２つでます。
 
-### 5. 動作を確認する
+- APIキー : 設置の手順2で作った「コネクタ用APIキー」（`MCP_AUTH_TOKEN` に登録したもの）を貼り付けます
+- 送信方法 : 自動で「Authorization: Bearer」が設定されています（変更しない）
 
-1. Claude Code を起動し直し、`/mcp` を実行して `photo-search` が接続済みになっているか確かめる
-2. 次のように頼む
+注意事項
 
-   > photo-search を使って、カフェの内装の横長写真を5枚探して
-
-3. 気に入った写真があれば「1枚目を使います。ダウンロードを記録して」と頼み、エラーが出ないことを確かめる
-
-## Claude（Web 版・デスクトップ版）で使う場合
-
-[カスタムコネクタの設定画面](https://claude.ai/customize/connectors)で **Add custom connector** を選び、`/mcp` で終わる URL を入力します。認証の入力欄は、表示される画面によって違います。
-
-| 画面の表示 | 設定 |
-|---|---|
-| **Sign-in method** がある | **API key** を選び、**Send as** を **Authorization: Bearer** にして、合言葉だけを入力 |
-| **Request headers** がある | `authorization` を選び、`Bearer ` に続けて合言葉を入力（半角スペースが必要） |
-
-- 追加した後で認証の設定は変えられません。合言葉を変えたときは、コネクタを削除して追加し直してください
+- 追加した後で認証の設定は変えられません。コネクタ用APIキーを変えたときは、コネクタを削除して追加し直してください
 - 無料プランで追加できるカスタムコネクタは1つです
 - Team・Enterprise プランでは、原則として組織の Owner だけが追加できます。Access Key と利用上限は、組織の全員で共有することになります
 
 詳しくは [Claude の公式ドキュメント](https://claude.com/docs/connectors/custom/remote-mcp)を見てください。
+
+### 2. 動作を確認する
+
+1. Claude のチャットを開く
+2. 次のように頼む
+
+   > photo-search を使って、カフェの内装の横長写真を5枚探して
+
+3. 「1枚目を使います。ダウンロードを記録して」と頼み、エラーが出ないことを確かめる
 
 ## 利用上限
 
@@ -123,17 +122,17 @@ claude mcp add --transport http --scope user photo-search https://photo-search-m
 
 | 表示 | 原因と対処 |
 |---|---|
-| 認証に失敗しました（401） | 合言葉が違うか、`Bearer ` が抜けています。`claude mcp remove photo-search --scope user` で削除し、手順4をやり直してください |
-| MCP_AUTH_TOKEN が設定されていない／短すぎる（503） | 下の「秘密情報を変更する」の方法で、32文字以上の合言葉を設定してください |
+| 認証に失敗しました（401） | コネクタ用APIキーが違います。Claude のコネクタを削除し、正しいコネクタ用APIキーで追加し直してください |
+| MCP_AUTH_TOKEN が設定されていない／短すぎる（503） | 下の「秘密情報を変更する」の方法で、32文字以上のコネクタ用APIキーを設定してください |
 | ページが見つかりません（404） | URL の末尾に `/mcp` を付けてください |
 | Access Key が正しくありません | Secret Key を入れていないか確認し、Access Key を設定し直してください |
 | 利用上限に達しました | 時間をおいてください。上限は1時間あたりの回数です |
 | Unsplash 側で障害が起きているようです | [Unsplash の稼働状況](https://status.unsplash.com)を確認し、時間をおいてください |
-| Claude に接続エラーとだけ表示される | 合言葉と URL を確認してください。多くは 401 か 404 が原因です |
+| Claude に接続エラーとだけ表示される | コネクタ用APIキーと URL を確認してください。多くは 401 か 404 が原因です |
 
 ### 秘密情報を変更する
 
-[Cloudflare の管理画面](https://dash.cloudflare.com)で、この Worker の **Settings** → **Variables and Secrets** を開き、対象の値を変更して反映（Deploy）します。合言葉を変えたら、Claude 側の設定も更新してください。
+[Cloudflare の管理画面](https://dash.cloudflare.com)で、この Worker の **Settings** → **Variables and Secrets** を開き、対象の値を変更して反映（Deploy）します。コネクタ用APIキーを変えたら、Claude 側の設定も更新してください。
 
 ### 新しい版に更新する
 
@@ -143,7 +142,7 @@ claude mcp add --transport http --scope user photo-search https://photo-search-m
 
 - 検索キーワードと写真の ID を、Unsplash の API に送ります。Unsplash での扱いは [Unsplash のプライバシーポリシー](https://unsplash.com/privacy)に従います
 - このサーバーは、検索内容や写真を保存しません。このリポジトリの作者にも送りません
-- Access Key と合言葉は、自分の Cloudflare アカウントにシークレットとして保存されます。このプログラムがログやエラー文に出すことはありません
+- Access Key とコネクタ用APIキーは、自分の Cloudflare アカウントにシークレットとして保存されます。このプログラムがログやエラー文に出すことはありません
 
 ## 開発者向け
 
@@ -170,7 +169,7 @@ npm run check
 起動中のサーバーに、MCP クライアントから接続して確かめます。`--download` を付けると、Unsplash にダウンロードが実際に記録されます。
 
 ```bash
-MCP_AUTH_TOKEN=ここに合言葉 npm run smoke -- http://localhost:8787/mcp
+MCP_AUTH_TOKEN=ここにコネクタ用APIキー npm run smoke -- http://localhost:8787/mcp
 ```
 
 独自ドメインで公開する場合は、`createMcpHandler` の `allowedHostnames` と `allowedOriginHostnames` も設定してください（[公式ドキュメント](https://developers.cloudflare.com/agents/model-context-protocol/apis/handler-api/)）。
