@@ -134,9 +134,31 @@ https://photo-search-mcp.（自分のサブドメイン）.workers.dev/mcp
 
 [Cloudflare の管理画面](https://dash.cloudflare.com)で、この Worker の **Settings** → **Variables and Secrets** を開き、対象の値を変更して反映（Deploy）します。コネクタ用APIキーを変えたら、Claude 側の設定も更新してください。
 
-### 新しい版に更新する
+## 新しい版に更新する
 
-自分のアカウントに複製されたリポジトリには、このリポジトリの更新は自動で反映されません。更新するときは、変更を取り込むか、新しく設置し直してください。
+設置すると、自分の GitHub（または GitLab）にこのリポジトリの複製が作られます。複製には、このリポジトリの更新は自動で反映されません。更新するときは、Claude Code で新しい版を取り込みます。
+
+1. Claude Code を開き、次の文をそのまま貼り付けて頼む
+
+   ```text
+   自分の GitHub（または GitLab）にある photo-search-mcp の複製を、
+   https://github.com/toiee-kameda/photo-search-mcp の最新版に更新してください。
+
+   - 複製が手元になければ、クローンしてください。リポジトリ名が違うときは、私に確認してください
+   - 複製は元のリポジトリと履歴がつながっていない場合があります。そのときは、ファイルの差分を比べて取り込んでください
+   - wrangler.jsonc の name は、今の値のまま変えないでください
+   - 私が自分で変えた箇所があれば、上書きする前に知らせてください
+   - キーやトークンは、ファイルに書いたり表示したりしないでください
+   - npm ci と npm run check が通ることを確かめ、変更内容を見せてください。私が確認してから push してください
+   ```
+
+2. 変更内容を確認し、問題がなければ push を頼む
+3. [Cloudflare の管理画面](https://dash.cloudflare.com)でこの Worker の **Deployments** を開き、新しい版が反映されたことを確かめる
+4. Claude で写真を検索し、動くことを確かめる
+
+`UNSPLASH_ACCESS_KEY` と `MCP_AUTH_TOKEN` は Cloudflare に残るので、入力し直す必要はありません。URL も変わらないため、Claude のコネクタもそのまま使えます。
+
+うまくいかないときは、先頭のボタンから別の名前で設置し直してください。URL が変わるので、Claude のコネクタも削除して追加し直します。新しい方が動いたら、古い Worker は Cloudflare の管理画面で削除してください。
 
 ## 扱うデータ
 
